@@ -10,7 +10,6 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.TextView
-import android.widget.Toast
 
 class OverlayService : Service() {
     private lateinit var windowManager: WindowManager
@@ -23,10 +22,12 @@ class OverlayService : Service() {
         showBubble()
     }
 
+    @Suppress("DEPRECATION")
     private fun overlayType(): Int =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-        else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
+        else
+            WindowManager.LayoutParams.TYPE_PHONE
 
     private fun params(width: Int, height: Int) = WindowManager.LayoutParams(
         width, height, overlayType(),
@@ -77,8 +78,10 @@ class OverlayService : Service() {
             val lp = v.layoutParams as WindowManager.LayoutParams
             when (event.action) {
                 MotionEvent.ACTION_DOWN -> {
-                    startX = lp.x; startY = lp.y
-                    touchX = event.rawX; touchY = event.rawY
+                    startX = lp.x
+                    startY = lp.y
+                    touchX = event.rawX
+                    touchY = event.rawY
                     moved = false
                     return true
                 }
@@ -86,7 +89,8 @@ class OverlayService : Service() {
                     val dx = (event.rawX - touchX).toInt()
                     val dy = (event.rawY - touchY).toInt()
                     if (kotlin.math.abs(dx) + kotlin.math.abs(dy) > 8) moved = true
-                    lp.x = startX + dx; lp.y = startY + dy
+                    lp.x = startX + dx
+                    lp.y = startY + dy
                     windowManager.updateViewLayout(v, lp)
                     return true
                 }
@@ -102,7 +106,8 @@ class OverlayService : Service() {
     override fun onDestroy() {
         bubble?.let { windowManager.removeView(it) }
         panel?.let { windowManager.removeView(it) }
-        bubble = null; panel = null
+        bubble = null
+        panel = null
         super.onDestroy()
     }
 
